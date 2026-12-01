@@ -178,7 +178,9 @@ th{color:var(--muted);font-weight:600;white-space:nowrap}
   const css = 'border:0;border-radius:99px;padding:10px 16px;font:600 .88rem system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);color:#fff;background:#2f5bea';
   const bInstall = document.createElement('button'); bInstall.textContent = '⬇ Install App'; bInstall.style.cssText = css + ';display:none';
   const bApk = document.createElement('button'); bApk.textContent = '⬇ Download APK'; bApk.style.cssText = css + ';background:#0f7b4b';
-  bar.append(bInstall, bApk); document.body.appendChild(bar);
+  bar.append(bInstall, bApk);
+  const mount = () => document.body.appendChild(bar);
+  if(document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
 
   let deferred = null;
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; bInstall.style.display = ''; });
@@ -297,6 +299,12 @@ const FEES = {
   "A+":[43000,45000,48000,51000,54000,57000,58000,60000,61000,62000,64000,65000,67000,70000],
   "A": [42000,43000,45500,48500,51500,54500,55000,57000,58000,59500,61500,62500,63000,67000],
   "B": [40000,40500,42500,45500,48000,51000,52000,54000,55000,56000,58000,59000,60000,63000]
+};
+// Olympiad Fee – applies only to these branches and classes
+const OLYMPIAD = {
+  fee: 24000,
+  classes: ["8","9","10"],
+  branches: ["MS Creative School Malakpet (Akbar Bagh)","MS Creative School Muradnagar","MS Creative School Tolichowki"]
 };
 const DUE = ["8 Jun 2027","8 Jul 2027","8 Aug 2027","8 Sep 2027","8 Oct 2027","8 Nov 2027","8 Dec 2027","8 Jan 2028","8 Feb 2028","8 Mar 2028"];
 
@@ -469,7 +477,11 @@ function render(){
   $("rBranch").textContent = b;
   $("rCat").textContent = "Category " + cat;
   $("rClass").textContent = clsLabel(c);
-  $("sched").innerHTML = `<div class="inst" style="max-width:360px;padding:14px 16px"><span>Monthly installment × 10 months</span><b style="font-size:1.8rem;margin:2px 0">${inr(net/10)}</b><span>Due on the 8th of each month · ${DUE[0]} to ${DUE[DUE.length-1]}</span></div>`;
+  const olym = OLYMPIAD.branches.includes(b) && OLYMPIAD.classes.includes(c);
+  $("sched").innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:12px">
+    <div class="inst" style="flex:1 1 260px;max-width:360px;padding:14px 16px"><span>Monthly installment × 10 months</span><b style="font-size:1.8rem;margin:2px 0">${inr(net/10)}</b><span>Due on the 8th of each month · ${DUE[0]} to ${DUE[DUE.length-1]}</span></div>
+    ${olym ? `<div class="inst" style="flex:1 1 260px;max-width:360px;padding:14px 16px"><span>Olympiad Fee</span><b style="font-size:1.8rem;margin:2px 0">${inr(OLYMPIAD.fee)}</b><span>Applicable for Classes 8, 9 &amp; 10</span></div>` : ""}
+  </div>`;
   syncRounds(idx); renderNew(cat, idx, $("round").value, fee, sp); renderFirst(sp); renderB1G5(sp); renderSpecial(fee, sp);
   $("result").classList.toggle("hidden", $("finderCard").classList.contains("hidden"));
 }
