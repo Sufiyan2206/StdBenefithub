@@ -451,6 +451,8 @@ function renderSpecial(fee){
   } else {
     const x = SPECIAL.find(y => y.name === specSel), net = has ? specFee*(100-x.pct)/100 : 0;
     body = `<h3>${x.name}</h3>
+      <div class="kv"><span>Application Fee</span><b>${inr(200)}</b></div>
+      <div class="kv"><span>Registration Fee</span><b>${inr(500)}</b></div>
       <div class="kv"><span>Seat Reservation Fee (SRF)</span><b>${x.srf}</b></div>
       <div class="kv"><span>Security deposit</span><b>${x.sd}</b></div>
       <div class="kv"><span>Scholarship on tuition fee</span><b>${x.pct}%</b></div>
