@@ -206,6 +206,7 @@ th{color:var(--muted);font-weight:600;white-space:nowrap}
     <button class="vtab" role="tab" data-v="existing" aria-selected="false">OTP-Existing Students</button>
     <button class="vtab" role="tab" data-v="special" aria-selected="false">Special Categories</button>
     <button class="vtab" role="tab" data-v="guide" aria-selected="false">Guidelines</button>
+    <button class="vtab" role="tab" data-v="kanpur" aria-selected="false">Kanpur</button>
   </div>
   <div id="existView" class="hidden">
     <div class="card"><div class="row" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:end">
@@ -235,6 +236,7 @@ th{color:var(--muted);font-weight:600;white-space:nowrap}
     <div class="card" id="p-special"></div>
   </div>
   <div id="guideView" class="hidden"></div>
+  <div id="kanpurView" class="hidden"></div>
   <div id="srfView" class="hidden">
     <div class="card"><div class="row" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
       <div><label for="otBranch">Branch</label><select id="otBranch"><option value="">Select branch…</option></select></div>
@@ -587,6 +589,122 @@ $("exFirst").addEventListener("click", () => {
   renderExist();
 });
 renderExist();
+/* ===== Kanpur – MS Creative School Kanpur : Fee Guidelines AY 2027-28 (Kanpur_Proposed_Fee_Guidelines_27_28.docx) ===== */
+const KANPUR = {
+  name: "MS Creative School – Kanpur",
+  std: {srf: 25000, sd: 5000, form: 100, reg: 400},
+  newRounds: [
+    {name:"Round 1", from:null,         to:"2027-01-31", txt:"Up to 31 Jan 2027",        srf:5000,  sd:0},
+    {name:"Round 2", from:"2027-02-01", to:"2027-03-31", txt:"1 Feb 2027 – 31 Mar 2027", srf:8000,  sd:0},
+    {name:"Round 3", from:"2027-04-01", to:"2027-04-15", txt:"1 Apr 2027 – 15 Apr 2027", srf:10000, sd:0}
+  ],
+  otpNew: [
+    {name:"Round 1", from:null,         to:"2027-01-31", txt:"Up to 31 Jan 2027",        perks:["Complimentary books","Complimentary uniform (1 regular + 1 white)"]},
+    {name:"Round 2", from:"2027-02-01", to:"2027-03-31", txt:"1 Feb 2027 – 31 Mar 2027", perks:["50% off on books","50% off on uniform"]},
+    {name:"Round 3", from:"2027-04-01", to:"2027-04-30", txt:"1 Apr 2027 – 30 Apr 2027", perks:["Complimentary uniform (1 regular + 1 white)"]}
+  ],
+  otpExisting: [
+    {name:"Round 1", from:null,         to:"2027-03-10", txt:"Up to 10 Mar 2027",        perks:["Complimentary books","Complimentary uniform (1 regular + 1 white)"]},
+    {name:"Round 2", from:"2027-03-11", to:"2027-03-31", txt:"11 Mar 2027 – 31 Mar 2027", perks:["50% off on books","50% off on uniform"]},
+    {name:"Round 3", from:"2027-04-01", to:"2027-04-15", txt:"1 Apr 2027 – 15 Apr 2027", perks:["Complimentary uniform (1 regular + 1 white)"]}
+  ],
+  devCharges: 5000,
+  walkin: [["Counselor","10% of SRF collected"],["FoE","5% of SRF collected"],["Principal","5% of SRF collected"],["Cashier","₹100"],["Watchman","₹50"],["Aaya","₹50"]],
+  referral: [["Admin / Teacher (referring staff)","10% of SRF collected"],["Counselor","5% of SRF collected"],["FoE","2.5% of SRF collected"],["Principal","2.5% of SRF collected"],["Cashier","₹100"],["Watchman","₹50"],["Aaya","₹50"]],
+  special: [
+    {name:"Heavenly Hearts",            pct:67, extra:"Free books + free uniform (2 sets)", srf:"₹5,000", sd:"Nil"},
+    {name:"Ulema",             pct:50, extra:"None",                               srf:"₹5,000", sd:"Nil"},
+    {name:"Staff",             pct:50, extra:"None",                               srf:"₹5,000", sd:"Nil"},
+    {name:"3rd Child Onwards", pct:25, extra:"None",                               srf:"As per ongoing scheme", sd:"As per ongoing scheme"},
+    {name:"Hafiz",             pct:25, extra:"None",                               srf:"As per ongoing scheme", sd:"As per ongoing scheme"}
+  ],
+  transport: {pending:true, rows:[["0 to 5 km", 1700],["Above 5 km", 2100]]}
+};
+let knSel = "new", knSpec = "";
+const KN_TABS = [["new","New Admissions"],["otpnew","OTP – New Admission"],["otpex","OTP – Existing Students"],["iiip","Incentive Plan (IIIP)"],["special","Special Categories"],["transport","Transportation"]];
+const knNil = n => n ? inr(n) : "Nil";
+const knLive = r => { const t = new Date().toISOString().slice(0,10); return (!r.from || t >= r.from) && t <= r.to; };
+const knLiveTag = r => knLive(r) ? '<span class="live-tag">RUNNING NOW</span>' : "";
+
+function knNew(){
+  const s = KANPUR.std, stdTotal = s.srf + s.sd + s.form + s.reg;
+  const cards = KANPUR.newRounds.map(r => {
+    const total = r.srf + r.sd + s.form + s.reg;
+    return `<div class="round ${knLive(r) ? "live" : ""}">
+      <div class="t">${r.name}${knLiveTag(r)}</div><div class="d">${r.txt}</div>
+      <div class="kv"><span>Form fee</span><b>${inr(s.form)}</b></div>
+      <div class="kv"><span>Registration fee</span><b>${inr(s.reg)}</b></div>
+      <div class="kv"><span>Security Deposit (SD)</span><b>${knNil(r.sd)}</b></div>
+      <div class="kv"><span>Seat Reservation Fee (SRF)</span><b>${inr(r.srf)}</b></div>
+      <div class="kv"><span><b>Total payable at admission</b></span><b>${inr(total)}</b></div>
+      <div class="kv" style="color:var(--ok)"><span>Saving vs standard</span><b>${inr(stdTotal - total)}</b></div>
+    </div>`; }).join("");
+  return `<div class="card"><h2>Standard fees – new admission</h2>
+      <div class="kv"><span>Standard SRF</span><b>${inr(s.srf)}</b></div>
+      <div class="kv"><span>Standard SD</span><b>${inr(s.sd)}</b></div>
+      <div class="kv"><span>Standard Form Fee</span><b>${inr(s.form)}</b></div>
+      <div class="kv"><span>Standard Registration Fee</span><b>${inr(s.reg)}</b></div>
+      <div class="kv"><span><b>Standard total</b></span><b>${inr(stdTotal)}</b></div></div>
+    <div class="card"><h2>Admission fee by round</h2>
+      <div class="rounds" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">${cards}</div>
+      <p class="muted" style="margin:12px 0 0">The guidelines specify SRF and SD for each round; form and registration fee are shown at the standard rate in every round.</p></div>`;
+}
+function knOtp(list, title, extra){
+  const cards = list.map(r => `<div class="round ${knLive(r) ? "live" : ""}">
+      <div class="t">${r.name}${knLiveTag(r)}</div><div class="d">${r.txt}</div>
+      ${r.perks.map(p => `<div class="kv"><span>${p}</span><span class="yes">✔</span></div>`).join("")}
+    </div>`).join("");
+  return `<div class="card"><h2>${title}</h2>
+    <div class="rounds" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">${cards}</div>
+    ${extra}
+    <div class="note" style="margin:14px 0 0">Special categories are not eligible for the OTP offer.</div></div>`;
+}
+function knIncTable(title, rows){
+  return `<h3 style="margin:16px 0 8px">${title}</h3>
+    <div class="scroll"><table class="bk"><thead><tr><th>Role</th><th>Incentive</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function knSpecial(){
+  const pills = KANPUR.special.map(x => `<button type="button" class="spill" data-ks="${esc(x.name)}" aria-pressed="${x.name === knSpec}">${esc(x.name)}</button>`).join("");
+  let body = '<p class="muted" style="margin:0">Select a special category above to see its details.</p>';
+  if(knSpec){
+    const x = KANPUR.special.find(y => y.name === knSpec);
+    body = `<h3>${esc(x.name)}</h3>
+      <div class="kv"><span>Tuition fee waive-off</span><b>${x.pct}%</b></div>
+      <div class="kv"><span>Payment of tuition</span><b>Monthly</b></div>
+      <div class="kv"><span>Free books &amp; uniform</span><b>${x.extra}</b></div>
+      <div class="kv"><span>New admission – SRF</span><b>${x.srf}</b></div>
+      <div class="kv"><span>New admission – SD</span><b>${x.sd}</b></div>`;
+  }
+  return `<div class="card"><h2>Special categories</h2><div class="spills">${pills}</div>${body}
+    <div class="note" style="margin:14px 0 0">Special categories are not eligible for the OTP offer.</div></div>`;
+}
+function knTransport(){
+  const t = KANPUR.transport;
+  return `<div class="card"><h2>Transportation fee (2027-28)</h2>
+    ${t.pending ? '<div class="note">Transportation fee is <b>pending</b> – subject to confirmation.</div>' : ""}
+    ${t.rows.map(r => `<div class="kv"><span>${r[0]}</span><b>${inr(r[1])} per month <span class="muted">(12 months)</span></b></div>`).join("")}</div>`;
+}
+function buildKanpur(){
+  const tabs = KN_TABS.map(([k,l]) => `<button type="button" class="spill" data-kt="${k}" aria-pressed="${k === knSel}">${l}</button>`).join("");
+  let body = "";
+  if(knSel === "new") body = knNew();
+  else if(knSel === "otpnew") body = knOtp(KANPUR.otpNew, "One Time Payment (OTP) offer – new admissions", "");
+  else if(knSel === "otpex") body = knOtp(KANPUR.otpExisting, "One Time Payment (OTP) offer – existing students",
+    `<div class="note" style="margin:14px 0 0;background:var(--soft);color:var(--text)">Development Charges of <b>${inr(KANPUR.devCharges)}</b> will be collected from each promoting student for the academic year 2027-28.</div>`);
+  else if(knSel === "iiip") body = `<div class="card"><h2>Instant Individual Incentive Plan – IIIP</h2>${knIncTable("Walk-ins", KANPUR.walkin)}${knIncTable("Referral", KANPUR.referral)}</div>`;
+  else if(knSel === "special") body = knSpecial();
+  else body = knTransport();
+  $("kanpurView").innerHTML = `<div class="card"><div class="branch">${KANPUR.name}</div>
+      <span class="badge">Fee Guidelines AY 2027-28</span></div>
+    <div class="card" style="padding-bottom:6px"><div class="spills" style="margin:0 0 10px">${tabs}</div></div>${body}`;
+}
+$("kanpurView").addEventListener("click", e => {
+  const t = e.target.closest("[data-kt]"), s = e.target.closest("[data-ks]");
+  if(t){ knSel = t.dataset.kt; buildKanpur(); }
+  else if(s){ knSpec = s.dataset.ks; buildKanpur(); }
+});
+buildKanpur();
 $("views").addEventListener("click", e => {
   const t = e.target.closest(".vtab"); if(!t) return;
   document.querySelectorAll(".vtab").forEach(x => x.setAttribute("aria-selected", x === t));
@@ -596,6 +714,7 @@ $("views").addEventListener("click", e => {
   $("guideView").classList.toggle("hidden", v !== "guide");
   $("existView").classList.toggle("hidden", v !== "existing");
   $("specView").classList.toggle("hidden", v !== "special");
+  $("kanpurView").classList.toggle("hidden", v !== "kanpur");
   if(v === "finder") render(); else $("result").classList.add("hidden");
 });
 $("tabs").addEventListener("click", e => {
