@@ -209,9 +209,10 @@ th{color:var(--muted);font-weight:600;white-space:nowrap}
   <div class="tabs" id="regions" role="tablist" style="justify-content:center;gap:10px">
     <button class="rtab" role="tab" data-r="telangana" aria-selected="true">Telangana</button>
     <button class="rtab" role="tab" data-r="kanpur" aria-selected="false">Kanpur</button>
+    <button class="rtab" role="tab" data-r="mumbai" aria-selected="false">Mumbai</button>
   </div>
   <div class="card" id="telHeader">
-    <div class="branch">MS Creative School – Telangana</div>
+    <div class="branch">MS Education Academy – Telangana</div>
     <span class="badge">Fee Guidelines AY 2027-28</span><span class="badge hidden" id="telCat"></span><span class="badge hidden" id="telClsB"></span>
     <div class="row" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:14px">
       <div><label for="tBranch">Branch</label><select id="tBranch"><option value="">Select branch…</option></select></div>
@@ -225,6 +226,8 @@ th{color:var(--muted);font-weight:600;white-space:nowrap}
     <button class="vtab" role="tab" data-v="srf" aria-selected="false">OTP-New Admission</button>
     <button class="vtab" role="tab" data-v="existing" aria-selected="false">OTP-Existing Students</button>
     <button class="vtab" role="tab" data-v="special" aria-selected="false">Special Categories</button>
+    <button class="vtab" role="tab" data-v="first" aria-selected="false">First-month scheme</button>
+    <button class="vtab" role="tab" data-v="b1g5" aria-selected="false">Referral (BIG5000)</button>
     <button class="vtab" role="tab" data-v="guide" aria-selected="false">Guidelines</button>
   </div></div>
   <div id="existView" class="hidden">
@@ -256,6 +259,7 @@ th{color:var(--muted);font-weight:600;white-space:nowrap}
   </div>
   <div id="guideView" class="hidden"></div>
   <div id="kanpurView" class="hidden"></div>
+  <div id="mumbaiView" class="hidden"></div>
   <div id="srfView" class="hidden">
     <div class="card" style="display:none"><div class="row" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
       <div><label for="otBranch">Branch</label><select id="otBranch"><option value="">Select branch…</option></select></div>
@@ -264,7 +268,7 @@ th{color:var(--muted);font-weight:600;white-space:nowrap}
     <div id="srfBody"></div>
   </div>
 
-  <div class="card" id="finderCard">
+  <div id="finderCard" style="display:none">
     <div class="row">
       <div><label for="branch">Branch</label><select id="branch"><option value="">Select branch…</option></select></div>
       <div><label for="cls">Class</label><select id="cls"><option value="">Select class…</option></select></div>
@@ -278,11 +282,6 @@ th{color:var(--muted);font-weight:600;white-space:nowrap}
     </div>
 
     <div class="card">
-      <div class="tabs" role="tablist" id="tabs">
-        <button class="tab" role="tab" data-t="new" aria-selected="true">New admission</button>
-        <button class="tab" role="tab" data-t="first" aria-selected="false">First-month scheme</button>
-        <button class="tab" role="tab" data-t="b1g5" aria-selected="false">Referral (BIG5000)</button>
-      </div>
       <div id="p-new"></div>
       <div id="p-first" class="hidden"></div>
       <div id="p-b1g5" class="hidden"></div>
@@ -607,7 +606,7 @@ $("exFirst").addEventListener("click", () => {
 renderExist();
 /* ===== Kanpur – MS Creative School Kanpur : Fee Guidelines AY 2027-28 (Kanpur_Proposed_Fee_Guidelines_27_28.docx) ===== */
 const KANPUR = {
-  name: "MS Creative School – Kanpur",
+  name: "MS Education Academy – Kanpur",
   std: {srf: 25000, sd: 5000, form: 100, reg: 400},
   newRounds: [
     {name:"Round 1", from:null,         to:"2027-01-31", txt:"Up to 31 Jan 2027",        srf:5000,  sd:0},
@@ -771,17 +770,200 @@ $("kanpurView").addEventListener("change", e => {
   else if(e.target.id === "knRound"){ knRound = e.target.value; buildKanpur(); }
 });
 buildKanpur();
+
+/* ===== Mumbai fee guidelines: Mira Road and Mumbra ===== */
+const MUMBAI = {
+  classes: ["Nursery","PP1","PP2","1","2","3","4","5","6","7","8","9","10"],
+  branches: {
+    "MS Creative School - Mumbra": {
+      fees: [40000,44000,45000,46000,47000,48000,49000,50000,51000,52000,53000,58000,59000],
+      srf: 2500, sd: "Nil",
+      otpNew: [],
+      otpExisting: ["Free Books only"],
+      referral: {
+        scheme: "B1G20%",
+        mode: "percent",
+        percent: 20,
+        description: "Bring 1 new admission and both the existing student and new admission receive a 20% scholarship on tuition fee.",
+        youngest: "Applies first to the younger child of an existing parent."
+      },
+      incentives: [["Counselor","₹500"],["FoE","₹250"],["Principal","₹250"],["Accountant / Cashier","₹200"],["Watchman","₹100"],["Aaya","₹100"]],
+      notes: ["Multiple shifts are approved.", "Books and uniform are charged separately.", "The B1G20% scheme may be withdrawn by management."]
+    },
+    "MS Creative School - Mira Road": {
+      fees: [40000,44000,45000,47000,48000,49000,50000,51000,52000,53000,54000,59000,60000],
+      srf: {pre:2500, primary:4000, secondary:5000},
+      sd: "₹5,000 or Nil",
+      otpNew: ["Free Books","Free Uniform – 1 regular pair"],
+      otpExisting: ["Free Books only"],
+      referral: {
+        scheme: "B1G2000",
+        mode: "fixed",
+        existingSaving: 2000,
+        newSaving: 2000,
+        description: "Bring 1 new admission: the existing student receives ₹2,000 scholarship on tuition fee, and the new admission receives ₹2,000 on SRF.",
+        youngest: "Applies first to the youngest child of an existing parent."
+      },
+      incentives: [["Counselor","20% of SRF collected"],["FoE","10% of SRF collected"],["Principal","10% of SRF collected"],["Accountant / Cashier","₹100"],["Watchman","₹50"],["Aaya","₹50"]],
+      notes: ["The B1G2000 scheme is recurring for the next year and may be withdrawn by management.", "B1G2000 is not applicable to special categories.", "The guideline lists refundable SD as ₹5,000 (or Nil) without specifying when each applies."]
+    }
+  },
+  special: [
+    {name:"Heavenly Hearts",pct:67},
+    {name:"Staff",pct:50},
+    {name:"Ulema",pct:50},
+    {name:"Hafiz student",pct:25},
+    {name:"3rd child onwards",pct:25}
+  ]
+};
+const MUMBAI_TABS = [
+  ["new","New Admissions"],["otpnew","OTP-New Admission"],["otpex","OTP-Existing Students"],
+  ["referral","Referral"],["special","Special Categories"],["iiip","Incentive Plan (IIIP)"],["guidelines","Guidelines"]
+];
+let muBranch = "", muClass = "", muTab = "new", muSpecial = "";
+const muClassLabel = c => /^\d+$/.test(c) ? "Class " + c : c;
+const muGroup = c => {
+  const i = MUMBAI.classes.indexOf(c);
+  return i <= 2 ? "pre" : i <= 7 ? "primary" : "secondary";
+};
+function muFee(branch){
+  return muClass ? branch.fees[MUMBAI.classes.indexOf(muClass)] : null;
+}
+function muFeeCard(branch){
+  const fee = muFee(branch);
+  if(fee == null) return "";
+  const otpOnly = muTab === "otpnew" || muTab === "otpex";
+  return `<div class="card"><div class="stats" style="margin-top:0;grid-template-columns:${otpOnly ? "1fr" : "repeat(auto-fit,minmax(220px,1fr))"}">
+    <div class="stat"><div class="k">Annual tuition fee</div><div class="v">${inr(fee)}</div><div class="n">AY 2027-28</div></div>
+    ${otpOnly ? "" : `<div class="stat"><div class="k">Tuition fee – 10 equal monthly payments</div><div class="v">${inr(fee/10)}</div><div class="n">Per month · due on the 8th from June to March</div></div>`}
+    </div></div>`;
+}
+function muSavingCard(branch){
+  const fee = muFee(branch);
+  if(fee == null) return '<div class="card"><h2>Standard vs Saving</h2><p class="muted" style="margin:0">Select a class above to calculate the referral savings.</p></div>';
+  if(branch.referral.mode === "percent"){
+    const saving = fee * branch.referral.percent / 100, payable = fee - saving;
+    return `<div class="card"><h2>Standard vs Saving – ${branch.referral.scheme}</h2>
+      <h3>Existing student</h3>
+      <div class="kv"><span>Existing student – standard tuition</span><b>${inr(fee)}</b></div>
+      <div class="kv"><span>Existing student – saving (${branch.referral.percent}%)</span><b>${inr(saving)}</b></div>
+      <div class="kv"><span>Existing student – tuition after saving</span><b>${inr(payable)}</b></div>
+      <h3 style="margin-top:14px">New admission</h3>
+      <div class="kv"><span>New admission – standard tuition</span><b>${inr(fee)}</b></div>
+      <div class="kv"><span>New admission – saving (${branch.referral.percent}%)</span><b>${inr(saving)}</b></div>
+      <div class="kv"><span>New admission – tuition after saving</span><b>${inr(payable)}</b></div></div>`;
+  }
+  const group = muGroup(muClass), groupLabel = {pre:"Prep",primary:"Primary",secondary:"Secondary"}[group];
+  const standardSrf = branch.srf[group];
+  return `<div class="card"><h2>Standard vs Saving – ${branch.referral.scheme}</h2>
+    <h3>Existing student</h3>
+    <div class="kv"><span>Existing student – standard tuition</span><b>${inr(fee)}</b></div>
+    <div class="kv"><span>Existing student – saving</span><b>${inr(branch.referral.existingSaving)}</b></div>
+    <div class="kv"><span>Existing student – tuition after saving</span><b>${inr(fee-branch.referral.existingSaving)}</b></div>
+    <h3 style="margin-top:14px">New admission</h3>
+    <div class="kv"><span>New admission – standard SRF (${groupLabel})</span><b>${inr(standardSrf)}</b></div>
+    <div class="kv"><span>New admission – SRF saving</span><b>${inr(branch.referral.newSaving)}</b></div>
+    <div class="kv"><span>New admission – SRF after saving</span><b>${inr(standardSrf-branch.referral.newSaving)}</b></div></div>`;
+}
+function muSpecialContent(branch){
+  const pills = MUMBAI.special.map(x => `<button type="button" class="spill" data-mu-special="${esc(x.name)}" aria-pressed="${x.name === muSpecial}">${esc(x.name)}</button>`).join("");
+  const item = MUMBAI.special.find(x => x.name === muSpecial);
+  const fee = muFee(branch);
+  const saving = item && fee != null ? fee*item.pct/100 : null;
+  const body = item
+    ? `<h3>${esc(item.name)}</h3>
+       ${fee == null ? `<div class="kv"><span>Scholarship on tuition fee</span><b>${item.pct}%</b></div><p class="muted">Select a class above to calculate the tuition installments and saving.</p>` : `<div class="kv"><span>Annual tuition fee</span><b>${inr(fee)}</b></div>
+       <div class="kv"><span>Scholarship on tuition fee</span><b>${item.pct}%</b></div>
+       <div class="kv"><span>Scholarship</span><b class="yes">${inr(saving)}</b></div>
+       <div class="kv"><span>Annual tuition after scholarship</span><b>${inr(fee-saving)}</b></div>
+       <div class="kv"><span>Tuition in 10 monthly installments after scholarship</span><b>${inr((fee-saving)/10)} per month</b></div>`}`
+    : '<p class="muted" style="margin:0">Select a category to see its scholarship.</p>';
+  return `<div class="card"><h2>Special Categories</h2><div class="spills">${pills}</div>${body}</div>`;
+}
+function muContent(branch){
+  if(!branch) return '<div class="card"><p class="muted" style="margin:0">Select a Mumbai branch above to see its fees and benefits.</p></div>';
+  const fee = muFee(branch);
+  if(muTab === "new"){
+    if(fee == null) return '<div class="card"><h2>New Admissions</h2><p class="muted" style="margin:0">Select a class above to see the fee structure.</p></div>';
+    const group = muGroup(muClass), groupLabel = {pre:"Prep",primary:"Primary",secondary:"Secondary"}[group];
+    const srf = typeof branch.srf === "number" ? branch.srf : branch.srf[group];
+    return `<div class="card"><h2>New Admissions – ${esc(muClassLabel(muClass))}</h2>
+      <div class="kv"><span>Seat Reservation Fee (SRF)${typeof branch.srf === "number" ? "" : ` – ${groupLabel}`}</span><b>${inr(srf)}</b></div>
+      <div class="kv"><span>Security Deposit (refundable)</span><b>${branch.sd}</b></div>
+      <p class="muted" style="margin:12px 0 0">Advance yearly or quarterly payment is allowed but recorded as monthly payment.</p>
+      ${branch.notes.includes("Books and uniform are charged separately.") ? '<p class="muted" style="margin:8px 0 0">Books and uniform are charged separately.</p>' : ""}
+      ${branch.sd === "₹5,000 or Nil" ? '<p class="muted" style="margin:8px 0 0">The guideline does not specify when Nil SD applies.</p>' : ""}</div>`;
+  }
+  if(muTab === "otpnew" || muTab === "otpex"){
+    const offers = muTab === "otpnew" ? branch.otpNew : branch.otpExisting;
+    const title = muTab === "otpnew" ? "OTP – New Admission" : "OTP – Existing Students";
+    const details = offers.length
+      ? `<div class="card"><h2>${title}</h2>${offers.map(x => `<div class="kv"><span>${x}</span><span class="yes">✔</span></div>`).join("")}</div>`
+      : `<div class="card"><h2>${title}</h2><p class="muted" style="margin:0">The Mumbra guideline specifies an OTP benefit for existing students only.</p></div>`;
+    return details;
+  }
+  if(muTab === "referral"){
+    return `<div class="card"><h2>${branch.referral.scheme}</h2><p>${branch.referral.description}</p>
+      <div class="kv"><span>Eligibility</span><b>${branch.referral.youngest}</b></div>
+      <p class="muted" style="margin:10px 0 0">Referral benefits are not applicable to special categories. Scheme terms may be withdrawn by management.</p></div>
+      ${muSavingCard(branch)}`;
+  }
+  if(muTab === "special") return muSpecialContent(branch);
+  if(muTab === "iiip"){
+    return `<div class="card"><h2>Incentive Plan (IIIP)</h2><div class="scroll"><table><thead><tr><th>Role</th><th>Incentive</th></tr></thead><tbody>
+      ${branch.incentives.map(([role,value]) => `<tr><td>${role}</td><td>${value}</td></tr>`).join("")}</tbody></table></div></div>`;
+  }
+  return `<div class="card"><h2>Guidelines &amp; Notes</h2><ul class="gl">
+    <li>Tuition is payable in 10 equal monthly installments, due on the 8th of each month from June to March.</li>
+    <li>Advance yearly and quarterly payment is allowed but is recorded as monthly payment.</li>
+    ${branch.notes.map(note => `<li>${note}</li>`).join("")}
+    </ul></div>`;
+}
+function buildMumbai(){
+  const branchNames = Object.keys(MUMBAI.branches);
+  const branchOptions = '<option value="">Select branch…</option>' + branchNames.map(b => `<option value="${esc(b)}"${b === muBranch ? " selected" : ""}>${esc(b)}</option>`).join("");
+  const classOptions = '<option value="">Select class…</option>' + MUMBAI.classes.map(c => `<option value="${esc(c)}"${c === muClass ? " selected" : ""}>${esc(muClassLabel(c))}</option>`).join("");
+  const branch = MUMBAI.branches[muBranch];
+  const tabs = MUMBAI_TABS.map(([key,label]) => {
+    const name = key === "referral" && branch ? branch.referral.scheme : label;
+    return `<button type="button" class="vtab" role="tab" data-mu-tab="${key}" aria-selected="${key === muTab}">${esc(name)}</button>`;
+  }).join("");
+  const feeCard = ["special","iiip","guidelines"].includes(muTab) ? "" : muFeeCard(branch);
+  $("mumbaiView").innerHTML = `<div class="card"><div class="branch">MS Education Academy – Mumbai</div><span class="badge">Fee Guidelines AY 2027-28</span>
+      <div class="row" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:14px">
+        <div><label for="muBranch">Branch</label><select id="muBranch">${branchOptions}</select></div>
+        <div><label for="muClass">Class</label><select id="muClass">${classOptions}</select></div>
+      </div></div>
+    <div class="card" style="padding-bottom:6px"><div class="tabs" role="tablist" style="justify-content:flex-start;gap:8px;margin:0 0 10px">${tabs}</div></div>
+    ${muContent(branch)}${feeCard}`;
+}
+$("mumbaiView").addEventListener("click", e => {
+  const tab = e.target.closest("[data-mu-tab]"), special = e.target.closest("[data-mu-special]");
+  if(tab){ muTab = tab.dataset.muTab; buildMumbai(); }
+  else if(special){ muSpecial = special.dataset.muSpecial; buildMumbai(); }
+});
+$("mumbaiView").addEventListener("change", e => {
+  if(e.target.id === "muBranch"){ muBranch = e.target.value; muSpecial = ""; buildMumbai(); }
+  else if(e.target.id === "muClass"){ muClass = e.target.value; buildMumbai(); }
+});
+buildMumbai();
+
 $("views").addEventListener("click", e => {
   const t = e.target.closest(".vtab"); if(!t) return;
   document.querySelectorAll(".vtab").forEach(x => x.setAttribute("aria-selected", x === t));
   const v = t.dataset.v;
-  $("finderCard").classList.toggle("hidden", v !== "finder");
+  const isAdmissionView = ["finder","first","b1g5"].includes(v);
+  $("finderCard").classList.toggle("hidden", !isAdmissionView);
   $("srfView").classList.toggle("hidden", v !== "srf");
   $("guideView").classList.toggle("hidden", v !== "guide");
   $("existView").classList.toggle("hidden", v !== "existing");
   $("specView").classList.toggle("hidden", v !== "special");
   $("kanpurView").classList.toggle("hidden", v !== "kanpur");
-  if(v === "finder") render(); else $("result").classList.add("hidden");
+  if(isAdmissionView){
+    ["new","first","b1g5"].forEach(k => $("p-"+k).classList.toggle("hidden", k !== (v === "finder" ? "new" : v)));
+    $("schedCard").classList.toggle("hidden", v !== "finder");
+    render();
+  } else $("result").classList.add("hidden");
 });
 /* ===== Telangana header (mirrors Kanpur): shared Branch, Class and Admission round selectors ===== */
 Object.keys(BRANCHES).forEach(b => $("tBranch").add(new Option(b, b)));
@@ -804,13 +986,16 @@ function telSync(){
 $("tBranch").addEventListener("change", telSync);
 $("tCls").addEventListener("change", telSync);
 
-/* ===== Region switch: Telangana (existing screens) | Kanpur ===== */
+/* ===== Region switch: Telangana | Kanpur | Mumbai ===== */
 function showRegion(r){
   document.querySelectorAll("#regions .rtab").forEach(x => x.setAttribute("aria-selected", x.dataset.r === r));
   const tel = r === "telangana";
+  const kanpur = r === "kanpur";
+  const mumbai = r === "mumbai";
   curRegion = r;
   $("telHeader").classList.toggle("hidden", !tel); $("viewsCard").classList.toggle("hidden", !tel); renderTelHeader();
-  $("kanpurView").classList.toggle("hidden", tel);
+  $("kanpurView").classList.toggle("hidden", !kanpur);
+  $("mumbaiView").classList.toggle("hidden", !mumbai);
   if(tel){
     const cur = document.querySelector('#views .vtab[aria-selected="true"]');
     if(cur) cur.click();            /* restore the Telangana screen that was open */
@@ -820,12 +1005,6 @@ function showRegion(r){
 }
 $("regions").addEventListener("click", e => {
   const t = e.target.closest(".rtab"); if(t) showRegion(t.dataset.r);
-});
-$("tabs").addEventListener("click", e => {
-  const t = e.target.closest(".tab"); if(!t) return;
-  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x===t));
-  ["new","first","b1g5"].forEach(k => $("p-"+k).classList.toggle("hidden", k !== t.dataset.t));
-  $("schedCard").classList.toggle("hidden", t.dataset.t !== "new");
 });
 </script>
 </body>
