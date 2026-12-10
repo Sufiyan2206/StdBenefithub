@@ -216,12 +216,9 @@ th{color:var(--muted);font-weight:600;white-space:nowrap}
     <div class="row" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:14px">
       <div><label for="tBranch">Branch</label><select id="tBranch"><option value="">Select branch…</option></select></div>
       <div><label for="tCls">Class</label><select id="tCls"><option value="">Select class…</option></select></div>
+      <div><label for="round">Admission round</label><select id="round"><option value="">Select round…</option></select></div>
     </div>
   </div>
-  <div class="card hidden" id="telFee"><div class="stats" style="margin-top:0;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
-    <div class="stat"><div class="k">Annual tuition fee</div><div class="v" id="telAnnual"></div><div class="n">AY 2027-28</div></div>
-    <div class="stat"><div class="k">Monthly installment × 10</div><div class="v" id="telMonthly"></div><div class="n" id="telDue"></div></div>
-  </div></div>
   <div class="card" id="viewsCard" style="padding-bottom:6px">
   <div class="tabs" id="views" role="tablist" style="justify-content:flex-start;gap:8px;margin:0 0 10px">
     <button class="vtab" role="tab" data-v="finder" aria-selected="true">New Admissions</button>
@@ -260,10 +257,9 @@ th{color:var(--muted);font-weight:600;white-space:nowrap}
   <div id="guideView" class="hidden"></div>
   <div id="kanpurView" class="hidden"></div>
   <div id="srfView" class="hidden">
-    <div class="card"><div class="row" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+    <div class="card" style="display:none"><div class="row" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
       <div><label for="otBranch">Branch</label><select id="otBranch"><option value="">Select branch…</option></select></div>
       <div><label for="otCls">Class</label><select id="otCls"><option value="">Select class…</option></select></div>
-      <div><label for="srfRound">Admission round</label><select id="srfRound"><option value="">All</option></select></div>
     </div></div>
     <div id="srfBody"></div>
   </div>
@@ -272,7 +268,6 @@ th{color:var(--muted);font-weight:600;white-space:nowrap}
     <div class="row">
       <div><label for="branch">Branch</label><select id="branch"><option value="">Select branch…</option></select></div>
       <div><label for="cls">Class</label><select id="cls"><option value="">Select class…</option></select></div>
-      <div><label for="round">Admission round</label><select id="round"><option value="">Select round…</option></select></div>
     </div>
   </div>
 
@@ -513,21 +508,22 @@ function render(){
 }
 $("branch").addEventListener("change", render);
 $("cls").addEventListener("change", render);
-$("round").addEventListener("change", render);
+$("round").addEventListener("change", () => { render(); buildSrf(); });
 
 /* ===== SRF Benefits & Guidelines screen ===== */
 function fmtD(iso){ if(iso.startsWith("2099")) return "Till End"; const [y,m,d] = iso.split("-"); return `${d}/${m}/${y}`; }
 function perkLabel(k){ if(k.startsWith("₹")) return k; const one = k.includes("(1 set)"); return k.replace(" (1 set)","") + " Free" + (one ? " (1 Set)" : ""); }
 function buildSrf(){
-  const bn = $("otBranch").value, c = $("otCls").value, rk = $("srfRound").value;
-  if(!bn || !c){ $("srfBody").innerHTML = '<div class="card"><p class="muted" style="margin:0">Select a branch and class to see the OTP benefits, fees and saving for each admission round.</p></div>'; return; }
+  const bn = $("otBranch").value, c = $("otCls").value, rk = $("round").value;
+  if(!bn || !c){ $("srfBody").innerHTML = '<div class="card"><p class="muted" style="margin:0">Select a branch and class above to see the OTP benefits and fees.</p></div>'; return; }
+  if(!rk){ $("srfBody").innerHTML = '<div class="card"><p class="muted" style="margin:0">Select an admission round above to see its OTP benefits and fees.</p></div>'; return; }
   const cat = BRANCHES[bn], idx = CLASSES.indexOf(c), g = group(idx), classFee = FEES[cat][idx];
   const r3 = ROUNDS[3];
   const base = {"Application Form": r3.form, "Registration": r3.reg, "SD": r3.sd, "SRF": r3.r3[cat][g]};
   const keys = Object.keys(base);
   let h = `<div class="card"><div class="branch">${esc(bn)}</div><span class="badge">Category ${cat}</span><span class="badge">${clsLabel(c)}</span>
     <div class="note" style="margin-top:12px">${negotiableNote(cat)}</div>`;
-  ROUNDS.filter(r => !rk || r.key === rk).forEach(r => {
+  ROUNDS.filter(r => r.key === rk).forEach(r => {
     const cur = {"SRF": r.srf ? r.srf[cat] : r.r3[cat][g], "SD": r.sd, "Application Form": r.form, "Registration": r.reg};
     const tb = keys.reduce((a,k) => a + base[k], 0), tc = keys.reduce((a,k) => a + cur[k], 0);
     const perks = Object.entries(r.perks).filter(([k,v]) => v).map(([k]) => perkLabel(k));
@@ -541,7 +537,6 @@ function buildSrf(){
   h += `<p class="muted">Total = standard Round 3 (Final Admission Phase) rate for ${GROUP_LABEL[g]}; Fees = amount payable in that round; Saving = Total − Fees.</p></div>`;
   $("srfBody").innerHTML = h;
 }
-ROUNDS.forEach(r => $("srfRound").add(new Option(`${r.name} (${r.fromTxt} – ${r.toTxt})`, r.key)));
 const BC = [["branch","cls"],["otBranch","otCls"],["exBranch","exCls"],["spBranch","spCls"]];
 function renderExStats(){
   const b = $("exBranch").value, c = $("exCls").value;
@@ -556,7 +551,6 @@ BC.forEach(([bi,ci]) => [bi,ci].forEach(id => $(id).addEventListener("change", (
   BC.forEach(([b2,c2]) => { $(b2).value = $(bi).value; $(c2).value = $(ci).value; });
   render(); buildSrf(); renderExStats();
 })));
-$("srfRound").addEventListener("change", buildSrf);
 buildSrf();
 function buildGuide(){
   let h = "";
@@ -645,18 +639,19 @@ const KANPUR = {
 KANPUR.classes = ["Nursery","PP1","PP2","1","2","3","4","5","6","7","8","9","10"];
 KANPUR.fees = [37000,38000,39000,40000,42000,44000,46000,47000,50000,52000,54000,56000,60000];
 KANPUR.months = 12;
-let knSel = "new", knSpec = "", knCls = "";
+let knSel = "new", knSpec = "", knCls = "", knRound = "";
 const knClsLabel = c => /^\d+$/.test(c) ? "Class " + c : c;
 const knSplit = t => { const n = KANPUR.months, base = Math.floor(t / n / 5) * 5; return {rest: base, first: t - base * (n - 1)}; };  /* months 2-12 rounded down to a multiple of ₹5; month 1 takes the balance */
 const knFee = () => knCls ? KANPUR.fees[KANPUR.classes.indexOf(knCls)] : null;
-const KN_TABS = [["new","New Admissions"],["otpnew","OTP – New Admission"],["otpex","OTP – Existing Students"],["iiip","Incentive Plan (IIIP)"],["special","Special Categories"],["transport","Transportation"]];
+const KN_TABS = [["new","New Admissions"],["otpnew","OTP – New Admission"],["otpex","OTP – Existing Students"],["special","Special Categories"],["transport","Transportation"],["iiip","Incentive Plan (IIIP)"]];
 const knNil = n => n ? inr(n) : "Nil";
 const knLive = r => { const t = new Date().toISOString().slice(0,10); return (!r.from || t >= r.from) && t <= r.to; };
 const knLiveTag = r => knLive(r) ? '<span class="live-tag">RUNNING NOW</span>' : "";
 
 function knNew(){
   const s = KANPUR.std, stdTotal = s.srf + s.sd + s.form + s.reg;
-  const cards = KANPUR.newRounds.map(r => {
+  const rounds = knRound ? KANPUR.newRounds.filter(r => r.name === knRound) : [];
+  const cards = rounds.map(r => {
     const total = r.srf + r.sd + s.form + s.reg;
     return `<div class="round ${knLive(r) ? "live" : ""}">
       <div class="t">${r.name}${knLiveTag(r)}</div><div class="d">${r.txt}</div>
@@ -674,16 +669,17 @@ function knNew(){
       <div class="kv"><span>Standard SRF</span><b>${inr(s.srf)}</b></div>
       <div class="kv"><span><b>Standard total</b></span><b>${inr(stdTotal)}</b></div></div>
     <div class="card"><h2>Admission fee by round</h2>
-      <div class="rounds" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">${cards}</div>
+      <div class="rounds" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">${cards.length ? cards : '<p class="muted" style="margin:0">Select an admission round above to see the fees and savings.</p>'}</div>
       <p class="muted" style="margin:12px 0 0">The guidelines specify SRF and SD for each round; form and registration fee are shown at the standard rate in every round.</p></div>`;
 }
 function knOtp(list, title, extra){
-  const cards = list.map(r => `<div class="round ${knLive(r) ? "live" : ""}">
+  const rounds = knRound ? list.filter(r => r.name === knRound) : [];
+  const cards = rounds.map(r => `<div class="round ${knLive(r) ? "live" : ""}">
       <div class="t">${r.name}${knLiveTag(r)}</div><div class="d">${r.txt}</div>
       ${r.perks.map(p => `<div class="kv"><span>${p}</span><span class="yes">✔</span></div>`).join("")}
     </div>`).join("");
   return `<div class="card"><h2>${title}</h2>
-    <div class="rounds" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">${cards}</div>
+    <div class="rounds" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">${cards || '<p class="muted" style="margin:0">Select an admission round above to see its benefits.</p>'}</div>
     ${extra}
     <div class="note" style="margin:14px 0 0">Special categories are not eligible for the OTP offer.</div></div>`;
 }
@@ -746,24 +742,34 @@ function buildKanpur(){
   else if(knSel === "iiip") body = `<div class="card"><h2>Instant Individual Incentive Plan – IIIP</h2>${knIncTable("Walk-ins", KANPUR.walkin)}${knIncTable("Referral", KANPUR.referral)}</div>`;
   else if(knSel === "special") body = knSpecial();
   else body = knTransport();
-  const fee = knFee();
+  const fee = knFee(), sp = fee == null ? null : knSplit(fee);
   const clsOpts = '<option value="">Select class…</option>' + KANPUR.classes.map(c => `<option value="${c}"${c === knCls ? " selected" : ""}>${knClsLabel(c)}</option>`).join("");
-  const sp = fee == null ? null : knSplit(fee);
-  const feeCard = fee == null ? "" : `<div class="card"><div class="stats" style="margin-top:0;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
-      <div class="stat"><div class="k">Annual tuition fee</div><div class="v">${inr(fee)}</div><div class="n">AY 2027-28 · paid in ${KANPUR.months} months</div></div>
-      <div class="stat"><div class="k">1st month installment</div><div class="v">${inr(sp.first)}</div><div class="n">${sp.first === sp.rest ? "Equal installments" : "Includes the leftover rupees"}</div></div>
-      <div class="stat"><div class="k">Months 2 – ${KANPUR.months}</div><div class="v">${inr(sp.rest)}</div><div class="n">${KANPUR.months - 1} × ${inr(sp.rest)} · rounded down to ₹5</div></div></div></div>`;
+  const roundOpts = KANPUR.newRounds.map(r => `<option value="${r.name}"${r.name === knRound ? " selected" : ""}>${r.name} (${r.txt})</option>`).join("");
+  const otpView = knSel === "otpnew" || knSel === "otpex";
+  const feeCard = fee == null || ["iiip","transport","special"].includes(knSel) ? "" : otpView
+    ? `<div class="card"><div class="stats" style="margin-top:0;grid-template-columns:1fr">
+     <div class="stat"><div class="k">Annual tuition fee</div><div class="v">${inr(fee)}</div><div class="n">AY 2027-28</div></div></div></div>`
+    : `<div class="card"><div class="stats" style="margin-top:0;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+     <div class="stat"><div class="k">Annual tuition fee</div><div class="v">${inr(fee)}</div><div class="n">AY 2027-28 · paid in ${KANPUR.months} months</div></div>
+     <div class="stat"><div class="k">1st month installment</div><div class="v">${inr(sp.first)}</div><div class="n">${sp.first === sp.rest ? "Equal installments" : "Includes the leftover rupees"}</div></div>
+     <div class="stat"><div class="k">Months 2 – ${KANPUR.months}</div><div class="v">${inr(sp.rest)}</div><div class="n">${KANPUR.months - 1} × ${inr(sp.rest)} · rounded down to ₹5</div></div></div></div>`;
   $("kanpurView").innerHTML = `<div class="card"><div class="branch">${KANPUR.name}</div>
       <span class="badge">Fee Guidelines AY 2027-28</span>${knCls ? `<span class="badge">${knClsLabel(knCls)}</span>` : ""}
-      <div style="margin-top:14px;max-width:320px"><label for="knCls">Class</label><select id="knCls">${clsOpts}</select></div></div>${feeCard}
-    <div class="card" style="padding-bottom:6px"><div class="spills" style="margin:0 0 10px">${tabs}</div></div>${body}`;
+     <div class="row" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:14px">
+       <div><label for="knCls">Class</label><select id="knCls">${clsOpts}</select></div>
+       <div><label for="knRound">Admission round</label><select id="knRound"><option value="">Select round…</option>${roundOpts}</select></div>
+     </div></div>
+    <div class="card" style="padding-bottom:6px"><div class="spills" style="margin:0 0 10px">${tabs}</div></div>${body}${feeCard}`;
 }
 $("kanpurView").addEventListener("click", e => {
   const t = e.target.closest("[data-kt]"), s = e.target.closest("[data-ks]");
   if(t){ knSel = t.dataset.kt; buildKanpur(); }
   else if(s){ knSpec = s.dataset.ks; buildKanpur(); }
 });
-$("kanpurView").addEventListener("change", e => { if(e.target.id === "knCls"){ knCls = e.target.value; buildKanpur(); } });
+$("kanpurView").addEventListener("change", e => {
+  if(e.target.id === "knCls"){ knCls = e.target.value; buildKanpur(); }
+  else if(e.target.id === "knRound"){ knRound = e.target.value; buildKanpur(); }
+});
 buildKanpur();
 $("views").addEventListener("click", e => {
   const t = e.target.closest(".vtab"); if(!t) return;
@@ -777,26 +783,18 @@ $("views").addEventListener("click", e => {
   $("kanpurView").classList.toggle("hidden", v !== "kanpur");
   if(v === "finder") render(); else $("result").classList.add("hidden");
 });
-/* ===== Telangana header (mirrors Kanpur): one Branch + Class selector drives every Telangana screen ===== */
+/* ===== Telangana header (mirrors Kanpur): shared Branch, Class and Admission round selectors ===== */
 Object.keys(BRANCHES).forEach(b => $("tBranch").add(new Option(b, b)));
 CLASSES.forEach(c => $("tCls").add(new Option(clsLabel(c), c)));
 /* the old per-screen Branch / Class selectors stay in the DOM (they feed the existing logic) but are hidden */
 ["branch","cls","otBranch","otCls","exBranch","exCls"].forEach(id => $(id).parentElement.style.display = "none");
 $("spBranch").closest(".card").style.display = "none";
-$("round").closest(".row").style.gridTemplateColumns = "minmax(220px,360px)";
 let curRegion = "telangana";
 function renderTelHeader(){
   const b = $("tBranch").value, c = $("tCls").value;
   $("telCat").classList.toggle("hidden", !b); $("telClsB").classList.toggle("hidden", !c);
   if(b) $("telCat").textContent = "Category " + BRANCHES[b];
   if(c) $("telClsB").textContent = clsLabel(c);
-  const ok = curRegion === "telangana" && b && c;
-  $("telFee").classList.toggle("hidden", !ok);
-  if(ok){
-    const fee = FEES[BRANCHES[b]][CLASSES.indexOf(c)];
-    $("telAnnual").textContent = inr(fee); $("telMonthly").textContent = inr(fee / 10);
-    $("telDue").textContent = "Due on the 8th · " + DUE[0] + " to " + DUE[DUE.length-1];
-  }
 }
 function telSync(){
   const b = $("tBranch").value, c = $("tCls").value;
